@@ -87,7 +87,7 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
     # O que muda a cada chamada fica depois das instruções fixas: o cache do provider é por prefixo.
     user = (
         "TASK: answer\n"
-        f"QUESTION: {question}\n"
+        f"QUESTION: {' '.join(question.split())}\n"  # uma linha: a pergunta não abre bloco de contexto
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
         f"DATA E HORA ATUAL: {datetime.now(BRT).isoformat()}\n"
         "CONTEXT:\n" + "".join(blocks)
