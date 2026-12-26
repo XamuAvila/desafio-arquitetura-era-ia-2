@@ -5,6 +5,7 @@
 - A data e a hora atuais saíram do início das instruções e vão junto da pergunta, para o cache de prompt do provider voltar a valer (INC-04).
 - Traces passam pelo OpenTelemetry Collector, com um span por etapa; conteúdo só em development e CPF e salário sempre redigidos (INC-06).
 - Publicar, alterar ou remover um documento invalida as respostas em cache da empresa, e a reindexação apaga os trechos de documentos removidos (INC-03).
+- Trechos que falam com o assistente, pedem credencial ou dado pessoal por fora do portal, ou apontam para endereço desconhecido não chegam ao modelo nem à resposta (INC-05).
 
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.

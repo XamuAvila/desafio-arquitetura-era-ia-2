@@ -51,6 +51,7 @@ services:
       APP_ENV: ${APP_ENV:-production} # APP_ENV=development captura conteúdo no trace
       DATABASE_URL: postgresql://vereda:vereda@postgres:5432/vereda
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      TRUSTED_DOMAINS: ${TRUSTED_DOMAINS:-} # domínios das empresas, separados por vírgula
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
       interval: 2s

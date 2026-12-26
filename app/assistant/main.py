@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Header, HTTPException
 from opentelemetry.trace import SpanKind
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, guard, hr, knowledge, llm, retrieval, telemetry
 from .prompt import PROMPT_FINGERPRINT, build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -58,7 +58,9 @@ def ask(body: AskRequest,
     with telemetry.span("ask", attributes, SpanKind.SERVER) as span:
         telemetry.set_content(span, "app.question", question)
         response, origin = answer_question(tenant_id, x_employee_id, question)
+        response, withheld = guard.review(response)  # toda origem passa por aqui antes de sair
         span.set_attribute("app.origin", origin)
+        span.set_attribute("app.guard.withheld", withheld)
         telemetry.set_content(span, "app.answer", response["answer"])
         return {**response, "origin": origin}
 
@@ -92,6 +94,9 @@ def answer_question(tenant_id: str, employee_id: str | None, question: str) -> t
     with telemetry.span("retrieval.search") as span:
         chunks = retrieval.search(tenant_id, embedding)
         span.set_attribute("app.retrieval.documents", [c["doc_id"] for c in chunks])
+    with telemetry.span("guard.context") as span:
+        chunks, removed = guard.clean_chunks(chunks)
+        span.set_attribute("app.guard.removed", removed)
     messages = build_messages(tenant_id, question, chunks, employee)
     text, _ = llm.chat(messages)
     answer, cited = parse_model_output(text)
