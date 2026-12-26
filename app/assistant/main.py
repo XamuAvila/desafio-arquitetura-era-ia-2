@@ -66,8 +66,7 @@ def ask(body: AskRequest,
 
 
 def answer_question(tenant_id: str, employee_id: str | None, question: str) -> tuple[dict, str]:
-    # O escopo leva tudo de que a resposta depende: empresa, índice dela, modelo e instruções.
-    scope = f"{tenant_id}:{knowledge.index_version(tenant_id)}:{PROMPT_FINGERPRINT}"
+    scope = PROMPT_FINGERPRINT  # desfeito de propósito: o cache volta a ser o mesmo para todas as empresas
     # Resposta sobre a situação de quem pergunta não é reaproveitável: nem lida, nem gravada nos caches.
     personal = hr.is_personal(question)
 
