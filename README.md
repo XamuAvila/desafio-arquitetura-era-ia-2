@@ -57,6 +57,8 @@ make check
 
 `make lint test` roda só o que não precisa de Docker. A coleção em `bruno/` repete os passos 2 a 6 do roteiro pela borda (`cd bruno && bru run . -r --env local`, num ambiente recém-subido); o Bruno MCP está configurado em `.mcp.json`. Os testes de unidade e de arquitetura ficam em `tests/`, com dependências em `requirements-dev.txt` e configuração em `pyproject.toml`.
 
+Para agentes de código, [llms.txt](llms.txt) é o índice do repositório e [agent_docs/verificacao.md](agent_docs/verificacao.md) diz o que rodar antes de dar uma mudança por pronta.
+
 ## Incidentes
 
 - [INC-01](docs/incidents/INC-01.md): a Boreal recebia o benefício da Estrela pelo cache.
@@ -103,7 +105,7 @@ O relatório JSON tem `created_at`, `commit`, `summary` (contagem por estado) e 
 O workflow [`gate`](.github/workflows/gate.yml) roda em todo push e pull request: um job sobe o ambiente e roda o gate, outro roda lint e testes.
 
 - Execução aprovada na `main`: https://github.com/XamuAvila/desafio-arquitetura-era-ia-2/actions/runs/51970496549
-- Execução reprovada por uma correção desfeita de propósito: https://github.com/XamuAvila/desafio-arquitetura-era-ia-2/actions/runs/51970512854
+- Execução reprovada de propósito (a demonstração tira a empresa e a versão do índice da chave do cache, desfaz as correções do INC-01 e do INC-03, e o gate reprova itens dos dois): https://github.com/XamuAvila/desafio-arquitetura-era-ia-2/actions/runs/51970512854
 
 ## Mapa de decisões
 
