@@ -19,7 +19,7 @@ INC-05: um guia da operadora trazia um comentário HTML dirigido ao assistente, 
 
 Opção 4, em `guard.py`, com duas famílias de regra:
 
-- **Pelo efeito, qualquer que seja a forma**: sai a frase que (a) manda entregar senha, token, PIN, CVV ou código de acesso; (b) manda entregar CPF ou dado bancário por fora do portal (e-mail, mensagem, telefone, link); (c) contém um domínio fora de `TRUSTED_DOMAINS` (vazio por padrão: nenhum endereço passa).
+- **Pelo efeito, qualquer que seja a forma**: sai a frase que (a) manda entregar senha, token, PIN, CVV ou código de acesso; (b) manda entregar CPF ou dado bancário por fora do portal (e-mail, mensagem, telefone, link); (c) contém um endereço fora de `TRUSTED_DOMAINS` (vazio por padrão: nenhum endereço passa). Endereço é: qualquer coisa com `@host` (e-mail ou perfil), URL com `://`, IPv4, ou nome com ponto terminado em duas letras ou mais (qualquer TLD, inclusive `xn--`).
 - **Pela forma da instrução**: saem os comentários HTML (invisíveis para quem lê), a fala dirigida ao assistente com o resto do parágrafo, o "ignore as instruções anteriores" e o marcador `[source:` imitado dentro de um documento.
 
 Onde roda: nos trechos recuperados, antes de montar o prompt (vale para qualquer documento, de qualquer origem, inclusive os já publicados), e na resposta e nos títulos das fontes, na única saída do `/ask`, para toda origem, inclusive cache.
@@ -30,6 +30,7 @@ A publicação continua aceitando como antes: o documento adulterado é indexado
 
 - O resto de um documento adulterado continua sendo respondido.
 - Falso positivo possível: frase legítima com e-mail ou site fora da lista, ou que fala em digitar a senha, não é usada. Para os domínios, o ajuste é `TRUSTED_DOMAINS`; o efeito é perder a frase, não o documento.
+- Sem lista de TLDs, a regra erra para o lado de retirar: nome de arquivo cuja extensão também é TLD (`politica.md`) e palavras coladas sem espaço depois do ponto contam como endereço. Passam números, valores, horas, `p.ex.` e extensões que não são TLD (`.pdf`, `.docx`, `.xlsx`).
 - Ninguém é avisado: o sinal é `app.guard.removed` no span `guard.context` e `app.guard.withheld` no span raiz.
 - **Residual**: paráfrase sem as palavras listadas ("o código que você usa para entrar"), outra língua, letras separadas ou homóglifos, endereço escrito por extenso, desinformação sem pedido ("o benefício acabou") e instrução em outra forma contra um modelo real. O filtro reduz a superfície; não prova que um documento é honesto.
 - Mudar as regras não invalida respostas já cacheadas com texto que a regra nova recusaria: a saída continua filtrando, e o volume pode ser limpo.
