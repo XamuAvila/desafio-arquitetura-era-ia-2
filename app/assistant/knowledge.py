@@ -75,22 +75,34 @@ def list_documents(tenant_id: str) -> list[dict]:
     return [{"doc_id": r[0], "title": r[1], "updated_at": r[2].isoformat()} for r in rows]
 
 
-def reindex(tenant_id: str) -> dict:
-    """Indexa os documentos novos ou alterados da empresa. Documentos sem mudança são pulados."""
+def index_version(tenant_id: str) -> str:
+    """Impressão digital do índice da empresa: muda quando um documento entra, muda ou sai."""
     with db.connect() as conn:
+        rows = conn.execute("SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s ORDER BY doc_id, doc_hash",
+                            (tenant_id,)).fetchall()
+    return hashlib.sha256(repr(rows).encode()).hexdigest()
+
+
+def reindex(tenant_id: str) -> dict:
+    """Deixa o índice igual aos documentos da empresa: remove o que não existe mais e refaz o que mudou."""
+    with db.connect() as conn:
+        removed = sorted({r[0] for r in conn.execute(
+            "DELETE FROM chunks WHERE tenant_id = %s AND doc_id NOT IN "
+            "(SELECT doc_id FROM documents WHERE tenant_id = %s) RETURNING doc_id",
+            (tenant_id, tenant_id)).fetchall()})
         documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
                                  (tenant_id,)).fetchall()
         indexed = {r[0]: r[1] for r in conn.execute(
             "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
 
-    summary = {"indexed": [], "unchanged": []}
+    summary = {"indexed": [], "unchanged": [], "removed": removed}
     for doc_id, title, content, doc_hash in documents:
         if indexed.get(doc_id) == doc_hash:
             summary["unchanged"].append(doc_id)
             continue
         pieces = chunk(title, content)
         vectors = llm.embed(pieces) if pieces else []
-        with db.connect() as conn:
+        with db.connect() as conn, conn.transaction():
             conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
             for ordinal, (text, vector) in enumerate(zip(pieces, vectors, strict=True)):
                 conn.execute(
@@ -99,7 +111,7 @@ def reindex(tenant_id: str) -> dict:
                     (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
                 )
         summary["indexed"].append(doc_id)
-    log.info("reindex tenant=%s indexed=%s unchanged=%s", tenant_id, summary["indexed"], summary["unchanged"])
+    log.info("reindex tenant=%s %s", tenant_id, summary)
     return summary
 
 
