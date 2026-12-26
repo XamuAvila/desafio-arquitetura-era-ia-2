@@ -61,3 +61,8 @@ def test_nenhum_markdown_fora_dos_lugares_previstos():
     keep = {"README.md", "docs/threat-model.md", "evals/README.md", "app/CHANGELOG.md",
             "provider-fake/README.md", "hr-fake/README.md"}
     assert not [f for f in git("ls-files", "*.md").splitlines() if f not in keep and not f.startswith(allowed)]
+
+
+def test_baseline_e_a_da_tag():
+    path = "evals/baselines/v1-baseline.json"
+    assert git("diff", "--name-only", "v1-baseline", "--", path) == ""
