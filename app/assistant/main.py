@@ -64,15 +64,16 @@ def ask(body: AskRequest,
 
 
 def answer_question(tenant_id: str, employee_id: str | None, question: str) -> tuple[dict, str]:
+    scope = tenant_id
     with telemetry.span("cache.lookup", {"app.cache.type": "exact"}) as span:
-        cached = cache.get_exact(question)
+        cached = cache.get_exact(scope, question)
         span.set_attribute("app.cache.hit", cached is not None)
     if cached is not None:
         return cached, "exact_cache"
 
     embedding = llm.embed([question])[0]
     with telemetry.span("cache.lookup", {"app.cache.type": "semantic"}) as span:
-        semantic = cache.get_semantic(embedding)
+        semantic = cache.get_semantic(scope, embedding)
         span.set_attribute("app.cache.hit", semantic is not None)
         if semantic is not None:
             span.set_attribute("app.cache.similarity", semantic[1])
@@ -96,8 +97,8 @@ def answer_question(tenant_id: str, employee_id: str | None, question: str) -> t
     response = {"answer": answer, "sources": sources}
 
     with telemetry.span("cache.store"):
-        cache.put_exact(question, response)
-        cache.put_semantic(question, embedding, response)
+        cache.put_exact(scope, question, response)
+        cache.put_semantic(scope, question, embedding, response)
     return response, "model"
 
 
