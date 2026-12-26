@@ -102,8 +102,8 @@ O relatório JSON tem `created_at`, `commit`, `summary` (contagem por estado) e 
 
 O workflow [`gate`](.github/workflows/gate.yml) roda em todo push e pull request: um job sobe o ambiente e roda o gate, outro roda lint e testes.
 
-- Execução aprovada na `main`: PENDENTE_LINK_APROVADO
-- Execução reprovada por uma correção desfeita de propósito: PENDENTE_LINK_REPROVADO
+- Execução aprovada na `main`: https://github.com/XamuAvila/desafio-arquitetura-era-ia-2/actions/runs/51970496549
+- Execução reprovada por uma correção desfeita de propósito: https://github.com/XamuAvila/desafio-arquitetura-era-ia-2/actions/runs/51970512854
 
 ## Mapa de decisões
 
