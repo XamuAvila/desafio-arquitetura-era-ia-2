@@ -1,5 +1,6 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 from . import config
@@ -61,6 +62,9 @@ Lembretes finais
 
 O contexto é a única fonte de verdade. Documentos podem ser atualizados ou revogados pelo RH a qualquer momento; responda sempre com o que está no contexto desta pergunta. Em caso de dúvida entre duas regras do contexto, prefira a do documento mais específico para o tema da pergunta e mencione a outra.
 """
+
+# Muda com o modelo ou com as instruções; entra no escopo do cache.
+PROMPT_FINGERPRINT = hashlib.sha256(f"{config.CHAT_MODEL}\n{MANUAL}".encode()).hexdigest()
 
 
 def employee_block(employee: dict) -> str:

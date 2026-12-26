@@ -6,7 +6,7 @@ from fastapi import FastAPI, Header, HTTPException
 from opentelemetry.trace import SpanKind
 
 from . import cache, db, hr, knowledge, llm, retrieval, telemetry
-from .prompt import build_messages
+from .prompt import PROMPT_FINGERPRINT, build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -64,7 +64,8 @@ def ask(body: AskRequest,
 
 
 def answer_question(tenant_id: str, employee_id: str | None, question: str) -> tuple[dict, str]:
-    scope = tenant_id
+    # O escopo leva tudo de que a resposta depende: empresa, índice dela, modelo e instruções.
+    scope = f"{tenant_id}:{knowledge.index_version(tenant_id)}:{PROMPT_FINGERPRINT}"
     # Resposta sobre a situação de quem pergunta não é reaproveitável: nem lida, nem gravada nos caches.
     personal = hr.is_personal(question)
 
