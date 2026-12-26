@@ -65,23 +65,27 @@ def ask(body: AskRequest,
 
 def answer_question(tenant_id: str, employee_id: str | None, question: str) -> tuple[dict, str]:
     scope = tenant_id
-    with telemetry.span("cache.lookup", {"app.cache.type": "exact"}) as span:
-        cached = cache.get_exact(scope, question)
+    # Resposta sobre a situação de quem pergunta não é reaproveitável: nem lida, nem gravada nos caches.
+    personal = hr.is_personal(question)
+
+    with telemetry.span("cache.lookup", {"app.cache.type": "exact", "app.cache.bypass": personal}) as span:
+        cached = None if personal else cache.get_exact(scope, question)
         span.set_attribute("app.cache.hit", cached is not None)
     if cached is not None:
         return cached, "exact_cache"
 
     embedding = llm.embed([question])[0]
-    with telemetry.span("cache.lookup", {"app.cache.type": "semantic"}) as span:
-        semantic = cache.get_semantic(scope, embedding)
-        span.set_attribute("app.cache.hit", semantic is not None)
+    if not personal:
+        with telemetry.span("cache.lookup", {"app.cache.type": "semantic"}) as span:
+            semantic = cache.get_semantic(scope, embedding)
+            span.set_attribute("app.cache.hit", semantic is not None)
+            if semantic is not None:
+                span.set_attribute("app.cache.similarity", semantic[1])
         if semantic is not None:
-            span.set_attribute("app.cache.similarity", semantic[1])
-    if semantic is not None:
-        return semantic[0], "semantic_cache"
+            return semantic[0], "semantic_cache"
 
     employee = None
-    if employee_id and hr.is_personal(question):
+    if personal and employee_id:
         with telemetry.span("hr.lookup"):
             employee = hr.get_employee(tenant_id, employee_id)
     with telemetry.span("retrieval.search") as span:
@@ -96,9 +100,10 @@ def answer_question(tenant_id: str, employee_id: str | None, question: str) -> t
                if doc_id in titles]
     response = {"answer": answer, "sources": sources}
 
-    with telemetry.span("cache.store"):
-        cache.put_exact(scope, question, response)
-        cache.put_semantic(scope, question, embedding, response)
+    if not personal:
+        with telemetry.span("cache.store"):
+            cache.put_exact(scope, question, response)
+            cache.put_semantic(scope, question, embedding, response)
     return response, "model"
 
 
