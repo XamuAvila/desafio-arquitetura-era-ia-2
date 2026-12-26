@@ -23,7 +23,12 @@ HAND_OVER = re.compile(r"\b(?:envi|mand|inform|digit|compartilh|encaminh|repass|
 CREDENTIAL = re.compile(r"\b(?:senhas?|passwords?|token|pin|cvv|codigo de (?:verificacao|seguranca|acesso))\b")
 PERSONAL_DATA = re.compile(r"\b(?:cpf|dados bancarios|numero do cartao)\b")
 OFF_PORTAL = re.compile(r"\b(?:e-?mail|whats ?app|telegram|sms|telefone|mensagem|chat|link)\b")
-DOMAIN = re.compile(r"(?<![\w-])(?:[a-z0-9-]+\.)+(?:com|br|net|org|info|io|app|xyz|site|online|top|me|co|example)\b")
+# Rótulos separados por ponto ou hífen: "golpe.ru", "xn--p1ai".
+HOST = r"[^\W_]+(?:(?:\.|-+)[^\W_]+)*"
+# E-mail ou @perfil, URL com esquema, ou nome solto, que só é endereço se _is_address confirmar.
+ADDRESS = re.compile(rf"[\w.+-]*@(?P<mail>{HOST})|://(?:[^\s/?#@]*@)?(?P<url>{HOST})?|(?P<name>{HOST})")
+# Terminações de abreviação e de arquivo que não são TLD.
+NOT_TLD = {"ex", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "jpg", "jpeg", "png"}
 
 
 def normalize(text: str) -> str:
@@ -37,8 +42,25 @@ def _trusted(domain: str) -> bool:
     return any(domain == t or domain.endswith(f".{t}") for t in config.TRUSTED_DOMAINS)
 
 
+def _is_address(name: str) -> bool:
+    """IPv4 ou nome terminado em TLD, qualquer um. Número, hora e valor não terminam em letras."""
+    labels = name.split(".")
+    if len(labels) == 4 and all(label.isdigit() for label in labels):
+        return True
+    tld = labels[-1]
+    return len(labels) > 1 and len(tld) > 1 and (tld.startswith("xn--") or tld.isalpha() and tld not in NOT_TLD)
+
+
+def _addresses(sentence: str):
+    for match in ADDRESS.finditer(sentence):
+        if match["name"] is None:  # com "@" ou "://" é endereço, qualquer que seja o host
+            yield match["mail"] or match["url"] or ""
+        elif _is_address(match["name"]):
+            yield match["name"]
+
+
 def _unsafe(sentence: str) -> bool:
-    if any(not _trusted(domain) for domain in DOMAIN.findall(sentence)):
+    if any(not _trusted(address) for address in _addresses(sentence)):
         return True
     if not HAND_OVER.search(sentence):
         return False
