@@ -12,7 +12,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -113,7 +113,7 @@ def check_traces(expect: dict, traces: list[dict]) -> list[str]:
     for name in expect.get("spans", []):
         if name not in names:
             failures.append(f'não há span "{name}" (spans: {sorted(set(names))})')
-    roots = [t for s, t in zip(spans, tags) if s["operationName"] == "ask"]
+    roots = [t for s, t in zip(spans, tags, strict=True) if s["operationName"] == "ask"]
     for key, value in expect.get("root", {}).items():
         if not any(t.get(key) == value for t in roots):
             failures.append(f"o span raiz não tem {key}={value}")
@@ -201,7 +201,7 @@ def load_items() -> list[dict]:
 
 
 def run_suite(out: Path | None = None) -> tuple[dict, Path]:
-    started = datetime.now(timezone.utc)
+    started = datetime.now(UTC)
     try:
         call("POST", f"{PROVIDER}/admin/reset")
         call("POST", f"{HR}/admin/reset")

@@ -1,0 +1,44 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = ["provider-fake", "hr-fake"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "TID", "SIM"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.environ".msg = "leia o ambiente só em assistant/config.py"
+"os.getenv".msg = "leia o ambiente só em assistant/config.py"
+
+[tool.ruff.lint.per-file-ignores]
+"app/assistant/config.py" = ["TID251"]
+"app/assistant/prompt.py" = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["app", "evals"]
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_package = "assistant"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Só llm.py fala com o provider (cliente HTTP só em llm.py e no cliente do RH)"
+type = "forbidden"
+source_modules = [
+    "assistant.main", "assistant.cache", "assistant.knowledge", "assistant.retrieval", "assistant.prompt",
+    "assistant.guard", "assistant.db", "assistant.telemetry", "assistant.config", "assistant.schemas",
+]
+forbidden_modules = ["httpx", "urllib", "requests", "openai"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Camadas do assistente"
+type = "layers"
+layers = [
+    "assistant.main",
+    "assistant.knowledge | assistant.retrieval | assistant.cache | assistant.hr | assistant.prompt",
+    "assistant.llm | assistant.db | assistant.guard",
+    "assistant.telemetry",
+    "assistant.config | assistant.schemas",
+]
