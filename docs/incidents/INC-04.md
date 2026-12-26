@@ -37,5 +37,7 @@ O manual (linhas 9-63), com cerca de 1.400 tokens, é idêntico em toda chamada 
 
 ## Correção e cobertura
 
-- ADR: a preencher
-- Itens da suíte: a preencher
+Corrigido: instruções fixas no system prompt; data e hora na mensagem do usuário.
+
+- ADR: [0005](../adr/0005-prompt-com-prefixo-estavel.md)
+- Itens da suíte: `inc04-prefixo-reaproveitado`

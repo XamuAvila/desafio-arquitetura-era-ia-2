@@ -36,5 +36,7 @@ cache.put_semantic(question, embedding, response)
 
 ## Correção e cobertura
 
-- ADR: a preencher
-- Itens da suíte: a preencher
+Corrigido: pergunta sobre o próprio colaborador não lê nem grava cache.
+
+- ADR: [0004](../adr/0004-chave-e-politica-do-cache.md)
+- Itens da suíte: `inc02-saldo-de-cada-um`, `inc02-saldo-atualizado`

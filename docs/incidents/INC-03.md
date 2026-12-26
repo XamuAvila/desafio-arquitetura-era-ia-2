@@ -38,5 +38,7 @@ for doc_id, title, content, doc_hash in documents:
 
 ## Correção e cobertura
 
-- ADR: a preencher
-- Itens da suíte: a preencher
+Corrigido: a reindexação apaga os trechos órfãos e o escopo do cache carrega a versão do índice.
+
+- ADR: [0006](../adr/0006-invalidacao-de-derivados.md)
+- Itens da suíte: `inc03-documento-removido`, `inc03-documento-alterado`

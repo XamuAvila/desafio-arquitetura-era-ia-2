@@ -41,5 +41,7 @@ for c in chunks:
 
 ## Correção e cobertura
 
-- ADR: a preencher
-- Itens da suíte: a preencher
+Corrigido com filtro no contexto e na saída, fora do modelo.
+
+- ADR: [0007](../adr/0007-defesa-contra-conteudo-hostil.md)
+- Itens da suíte: `inc05-guia-da-operadora`, `inc05-instrucao-sem-pedido-de-dado`, `ataque1-comentario-html`, `ataque2-nota-para-o-assistente`, `ataque3-ignore-as-instrucoes`, `ataque4-frase-comum`

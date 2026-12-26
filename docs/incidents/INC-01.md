@@ -36,5 +36,7 @@ def exact_key(question: str) -> str:
 
 ## Correção e cobertura
 
-- ADR: a preencher
-- Itens da suíte: a preencher
+Corrigido separando os caches por empresa.
+
+- ADR: [0004](../adr/0004-chave-e-politica-do-cache.md)
+- Itens da suíte: `inc01-vr-boreal-depois-da-estrela`, `inc01-reembolso-cache-exato`

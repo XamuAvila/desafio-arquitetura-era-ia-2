@@ -34,5 +34,7 @@ span.set_attribute("app.prompt", messages[1]["content"])
 
 ## Correção e cobertura
 
-- ADR: a preencher
-- Itens da suíte: a preencher
+Corrigido: conteúdo só em development e redação no Collector.
+
+- ADR: [0003](../adr/0003-politica-de-telemetria.md)
+- Itens da suíte: `inc06-sem-cpf-nem-salario`, `inc06-production-sem-conteudo`, `inc06-spans-por-etapa`
