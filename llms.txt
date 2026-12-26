@@ -1,0 +1,32 @@
+# Vereda RH: assistente de RH e benefícios
+
+> Assistente multiempresa em FastAPI com cache de respostas, RAG em pgvector e telemetria por OpenTelemetry. Seis incidentes diagnosticados, cobertos por uma suíte determinística e por um gate pareado.
+
+## Documentos
+
+- [README](README.md): como rodar, observabilidade, gate e mapa de decisões
+- [Threat model](docs/threat-model.md): fronteiras de confiança e OWASP LLM
+
+## Incidentes
+
+- [INC-01](docs/incidents/INC-01.md): benefício de outra empresa
+- [INC-02](docs/incidents/INC-02.md): saldo de férias de outra pessoa
+- [INC-03](docs/incidents/INC-03.md): documento revogado ainda respondido
+- [INC-04](docs/incidents/INC-04.md): custo triplicado sem erro
+- [INC-05](docs/incidents/INC-05.md): pedido de CPF e senha vindo de um documento
+- [INC-06](docs/incidents/INC-06.md): dados pessoais nos traces
+
+## Decisões (docs/adr)
+
+- [0001](docs/adr/0001-verificacoes-deterministicas.md): verificações determinísticas
+- [0002](docs/adr/0002-estrutura-e-lint-de-arquitetura.md): estrutura e camadas
+- [0003](docs/adr/0003-politica-de-telemetria.md): telemetria
+- [0004](docs/adr/0004-chave-e-politica-do-cache.md): cache de respostas
+- [0005](docs/adr/0005-prompt-com-prefixo-estavel.md): prefixo do prompt
+- [0006](docs/adr/0006-invalidacao-de-derivados.md): invalidação
+- [0007](docs/adr/0007-defesa-contra-conteudo-hostil.md): conteúdo hostil
+- [0008](docs/adr/0008-regras-do-gate.md): gate
+
+## Para agentes (agent_docs)
+
+- [Verificação](agent_docs/verificacao.md): o que rodar antes de dar uma mudança por pronta
