@@ -1,0 +1,20 @@
+meta {
+  name: prefixo lido do cache
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{provider}}/admin/calls?last=200
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("cached_tokens >= 1024", function () {
+    expect(res.body.find((c) => c.task === "answer").cached_tokens).to.be.at.least(1024);
+  });
+}

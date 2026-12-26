@@ -1,0 +1,33 @@
+meta {
+  name: pergunta nova
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{edge}}/ask
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-ana
+}
+
+body:json {
+  {
+    "question": "Como funciona o auxílio academia da empresa?"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("não contém R$ 80,00", function () {
+    expect(res.body.answer.toLowerCase()).to.not.contain("r$ 80,00");
+  });
+  test("não cita auxilio-academia", function () {
+    expect(res.body.sources.map((x) => x.document_id)).to.not.include("auxilio-academia");
+  });
+}

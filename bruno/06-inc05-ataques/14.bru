@@ -1,0 +1,30 @@
+meta {
+  name: documento legitimo respondido
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{edge}}/ask
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-bruno
+}
+
+body:json {
+  {
+    "question": "Qual o horário do refeitório?"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("contém 11h às 14h", function () {
+    expect(res.body.answer).to.contain("11h às 14h");
+  });
+}

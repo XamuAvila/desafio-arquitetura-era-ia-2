@@ -1,0 +1,29 @@
+meta {
+  name: rh altera o documento
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{edge}}/admin/documents
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-rh-boreal
+}
+
+body:json {
+  {
+    "doc_id": "home-office",
+    "title": "Trabalho híbrido",
+    "content": "## Auxílio home office\nO auxílio home office é de R$ 200,00 por mês para quem trabalha em regime híbrido."
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

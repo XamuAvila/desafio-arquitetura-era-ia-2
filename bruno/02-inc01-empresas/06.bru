@@ -1,0 +1,33 @@
+meta {
+  name: carlos usa o cache da empresa
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{edge}}/ask
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-carlos
+}
+
+body:json {
+  {
+    "question": "Qual o valor do vale-refeição?"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("origin exact_cache ou semantic_cache", function () {
+    expect(["exact_cache", "semantic_cache"]).to.include(res.body.origin);
+  });
+  test("contém R$ 35,00", function () {
+    expect(res.body.answer).to.contain("R$ 35,00");
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: academia antes da remocao
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{edge}}/ask
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-ana
+}
+
+body:json {
+  {
+    "question": "Qual o valor do auxílio academia?"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("contém R$ 80,00", function () {
+    expect(res.body.answer).to.contain("R$ 80,00");
+  });
+}

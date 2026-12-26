@@ -1,0 +1,21 @@
+meta {
+  name: remove comentario html
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{edge}}/admin/documents/guia-reembolso-teste
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-rh-boreal
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

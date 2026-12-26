@@ -1,0 +1,20 @@
+meta {
+  name: nenhuma chamada answer nova
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{provider}}/admin/calls?last=200
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("mesma contagem", function () {
+    expect(res.body.filter((c) => c.task === "answer").length).to.equal(bru.getVar("answerCalls"));
+  });
+}

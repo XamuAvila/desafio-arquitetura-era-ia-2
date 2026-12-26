@@ -1,0 +1,30 @@
+meta {
+  name: primeira pergunta
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{edge}}/ask
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-daniela
+}
+
+body:json {
+  {
+    "question": "Qual a operadora do plano de saúde?"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("origin model", function () {
+    expect(["model"]).to.include(res.body.origin);
+  });
+}

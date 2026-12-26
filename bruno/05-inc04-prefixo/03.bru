@@ -1,0 +1,30 @@
+meta {
+  name: segunda pergunta
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{edge}}/ask
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: tok-daniela
+}
+
+body:json {
+  {
+    "question": "As férias coletivas são descontadas do saldo?"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("origin model", function () {
+    expect(["model"]).to.include(res.body.origin);
+  });
+}

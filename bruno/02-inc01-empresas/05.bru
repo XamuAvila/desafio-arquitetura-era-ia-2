@@ -1,0 +1,21 @@
+meta {
+  name: conta chamadas answer
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{provider}}/admin/calls?last=200
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("answerCalls", res.body.filter((c) => c.task === "answer").length);
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}
