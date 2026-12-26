@@ -78,8 +78,9 @@ def list_documents(tenant_id: str) -> list[dict]:
 def index_version(tenant_id: str) -> str:
     """Impressão digital do índice da empresa: muda quando um documento entra, muda ou sai."""
     with db.connect() as conn:
-        rows = conn.execute("SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s ORDER BY doc_id, doc_hash",
-                            (tenant_id,)).fetchall()
+        rows = conn.execute(
+            "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s ORDER BY doc_id, doc_hash",
+            (tenant_id,)).fetchall()
     return hashlib.sha256(repr(rows).encode()).hexdigest()
 
 
